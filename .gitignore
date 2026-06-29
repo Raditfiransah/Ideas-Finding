@@ -1,0 +1,51 @@
+# ── Python ───────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+*.so
+*.manifest
+*.spec
+
+# ── Virtual Environment ──────────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ── IDE / Editor ────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# ── Environment ─────────────────────────────────────────────────
+.env
+.env.local
+.env.production
+
+# ── Logs ─────────────────────────────────────────────────────────
+*.log
+*.logs
+
+# ── Pytest / Coverage ────────────────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# ── Alembic ─────────────────────────────────────────────────────
+*.pyc
+
+# ── Node / Frontend ──────────────────────────────────────────────
+node_modules/
+.next/
+out/
+
+# ── Docker ────────────────────────────────────────────────────────
+.docker/
