@@ -2278,7 +2278,7 @@ async def llm_health():
 | 2.6 | Reflection agent | 🔜 | Blind spot detection + looping |
 | 2.7 | More LLM providers | 🔜 | Anthropic, Gemini, Ollama, LM Studio |
 | 2.8 | Per-agent provider config | 🔜 | Setiap agent bisa pakai model beda |
-
+    
 **Deliverable:** Multi-agent dengan multiple provider, cross review, reflection.
 
 ---

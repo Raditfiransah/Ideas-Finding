@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panduan Gaya UI ala Claude.ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* --- Warna resmi (sumber: github.com/anthropics/skills, skill "brand-guidelines") --- */
+    --color-dark: #141413;
+    --color-light: #faf9f5;
+    --color-mid-gray: #b0aea5;
+    --color-light-gray: #e8e6dc;
+    --color-accent-orange: #d97757;
+    --color-accent-blue: #6a9bcc;
+    --color-accent-green: #788c5d;
+
+    /* --- Token turunan praktis --- */
+    --text-primary: var(--color-dark);
+    --text-secondary: #76725f;
+    --surface: #ffffff;
+    --surface-muted: var(--color-light-gray);
+    --border-subtle: #e4e1d3;
+    --shadow-soft: 0 1px 2px rgba(20,20,19,0.04), 0 10px 28px rgba(20,20,19,0.06);
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    --radius-full: 999px;
+
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --space-8: 72px;
+
+    --font-heading: 'Poppins', Arial, sans-serif;
+    --font-body: 'Lora', Georgia, serif;
+    --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--color-light);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px 40px; }
+
+  h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 600; margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-ui); font-size: 12px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-accent-orange);
+    margin-bottom: var(--space-3);
+  }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent-orange); }
+
+  section { padding: var(--space-8) 0; border-bottom: 1px solid var(--border-subtle); }
+  section:last-of-type { border-bottom: none; }
+
+  .hero { padding-top: var(--space-7); }
+  .hero h1 { font-size: clamp(30px, 5vw, 50px); margin-bottom: var(--space-4); }
+  .hero p.lead { font-family: var(--font-ui); font-size: 17px; color: var(--text-secondary); max-width: 600px; margin: 0 0 var(--space-5); }
+  .hero-swatches { display: flex; gap: 8px; }
+  .hero-swatches span { width: 38px; height: 38px; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+
+  .section-desc { font-family: var(--font-ui); font-size: 14px; color: var(--text-secondary); max-width: 640px; margin-top: 8px; }
+
+  /* Palet warna */
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--space-4); margin-top: var(--space-5); }
+  .swatch-card { border-radius: var(--radius-md); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-soft); }
+  .swatch-fill { height: 92px; display: flex; align-items: flex-end; padding: var(--space-3); font-family: var(--font-mono); font-size: 13px; }
+  .swatch-meta { padding: var(--space-3) var(--space-4) var(--space-4); }
+  .swatch-meta .name { font-family: var(--font-ui); font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .swatch-meta .cssvar { font-family: var(--font-mono); font-size: 11.5px; color: var(--color-accent-orange); display: block; margin-bottom: 6px; }
+  .swatch-meta .desc { font-family: var(--font-ui); font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin: 0; }
+  .on-dark { color: var(--color-light); }
+  .on-light { color: var(--color-dark); }
+
+  /* Tipografi */
+  .type-row { margin: var(--space-5) 0; padding-bottom: var(--space-5); border-bottom: 1px dashed var(--border-subtle); }
+  .type-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .type-label { font-family: var(--font-ui); font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; }
+  .type-sample.h1 { font-family: var(--font-heading); font-weight: 700; font-size: 42px; }
+  .type-sample.h2 { font-family: var(--font-heading); font-weight: 600; font-size: 30px; }
+  .type-sample.h3 { font-family: var(--font-heading); font-weight: 600; font-size: 21px; }
+  .type-sample.body { font-family: var(--font-body); font-size: 17px; max-width: 620px; color: var(--text-primary); margin: 0; }
+  .type-sample.small { font-family: var(--font-ui); font-size: 13.5px; color: var(--text-secondary); margin: 0; }
+
+  .tip-box { background: var(--surface-muted); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); font-family: var(--font-ui); font-size: 13.5px; color: var(--text-primary); margin-top: var(--space-5); line-height: 1.6; }
+  .tip-box b { color: var(--color-accent-orange); }
+
+  /* Skala */
+  .radius-row, .space-row { display: flex; align-items: flex-end; gap: var(--space-5); flex-wrap: wrap; margin-top: var(--space-4); }
+  .radius-box { width: 68px; height: 68px; background: var(--color-light-gray); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+  .scale-col { text-align: center; }
+  .space-bar { background: var(--color-accent-orange); height: 12px; border-radius: 4px; }
+  .scale-item { font-family: var(--font-ui); font-size: 11.5px; color: var(--text-secondary); margin-top: 8px; }
+
+  /* Komponen */
+  .comp-block { margin-top: var(--space-6); }
+  .comp-row { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; margin-top: var(--space-3); }
+
+  .btn { font-family: var(--font-ui); font-weight: 600; font-size: 14px; border: none; cursor: pointer; padding: 12px 22px; border-radius: var(--radius-full); }
+  .btn-primary { background: var(--color-accent-orange); color: #fff; }
+  .btn-secondary { background: var(--color-light-gray); color: var(--color-dark); }
+  .btn-ghost { background: transparent; color: var(--color-dark); padding-left: 8px; padding-right: 8px; }
+
+  .input-demo { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 8px 8px 8px 18px; max-width: 460px; box-shadow: var(--shadow-soft); font-family: var(--font-ui); }
+  .input-demo input { border: none; outline: none; flex: 1; font-family: var(--font-ui); font-size: 14px; background: transparent; color: var(--text-primary); }
+  .input-demo input::placeholder { color: var(--color-mid-gray); }
+  .send-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--color-accent-orange); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; font-size: 15px; }
+
+  .card-demo { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-5); max-width: 400px; box-shadow: var(--shadow-soft); }
+  .card-demo h4 { font-size: 17px; margin-bottom: 8px; }
+  .card-demo p { font-family: var(--font-ui); font-size: 13.5px; color: var(--text-secondary); margin: 0; line-height: 1.6; }
+
+  .chat-demo { max-width: 540px; }
+  .msg-user { background: var(--color-light-gray); color: var(--color-dark); padding: 12px 18px; border-radius: var(--radius-lg) var(--radius-lg) 4px var(--radius-lg); max-width: 80%; margin-left: auto; font-family: var(--font-ui); font-size: 14.5px; }
+  .msg-assistant { display: flex; gap: 12px; margin-top: var(--space-4); }
+  .msg-assistant .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--color-accent-orange); color: #fff; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; margin-top: 2px; }
+  .msg-assistant .text { font-family: var(--font-body); font-size: 15.5px; color: var(--text-primary); line-height: 1.7; }
+
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: var(--space-3); }
+  .tag { font-family: var(--font-ui); font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: var(--radius-full); }
+  .tag-orange { background: rgba(217,119,87,0.13); color: #ad5b3c; }
+  .tag-blue { background: rgba(106,155,204,0.16); color: #3f6f9c; }
+  .tag-green { background: rgba(120,140,93,0.16); color: #56693f; }
+
+  /* Contoh gabungan */
+  .app-frame { display: flex; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-soft); margin-top: var(--space-5); }
+  .app-sidebar { width: 190px; background: var(--color-light-gray); padding: var(--space-4); font-family: var(--font-ui); flex-shrink: 0; }
+  .app-sidebar .new-chat { background: var(--color-accent-orange); color: #fff; border: none; border-radius: var(--radius-full); padding: 9px 16px; font-size: 12.5px; font-weight: 600; width: 100%; margin-bottom: var(--space-4); cursor: pointer; }
+  .app-sidebar .item { font-size: 12.5px; color: var(--text-secondary); padding: 8px 6px; border-radius: 8px; }
+  .app-main { flex: 1; background: var(--color-light); padding: var(--space-5); min-width: 0; }
+
+  /* Code panel */
+  .code-panel { position: relative; background: var(--color-dark); color: var(--color-light); border-radius: var(--radius-md); padding: var(--space-5); font-family: var(--font-mono); font-size: 12.5px; overflow-x: auto; margin-top: var(--space-4); line-height: 1.7; }
+  .code-panel pre { margin: 0; white-space: pre-wrap; }
+  .copy-btn { position: absolute; top: 14px; right: 14px; background: var(--color-accent-orange); color: #fff; border: none; padding: 7px 14px; border-radius: var(--radius-full); font-family: var(--font-ui); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+  footer.note { font-family: var(--font-ui); font-size: 13px; color: var(--text-secondary); padding: var(--space-6) 0 var(--space-6); line-height: 1.7; }
+  footer.note a { color: var(--color-accent-orange); }
+
+  @media (max-width: 620px) {
+    .app-frame { flex-direction: column; }
+    .app-sidebar { width: auto; }
+    .type-sample.h1 { font-size: 32px; }
+    .type-sample.h2 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Panduan Desain (Tidak Resmi)</div>
+    <h1>UI Cerah ala Claude.ai</h1>
+    <p class="lead">Palet warna, tipografi, dan komponen yang menangkap nuansa hangat &amp; tenang dari tampilan Claude — siap kamu pakai ulang untuk proyekmu sendiri.</p>
+    <div class="hero-swatches">
+      <span style="background:#141413"></span>
+      <span style="background:#faf9f5"></span>
+      <span style="background:#b0aea5"></span>
+      <span style="background:#e8e6dc"></span>
+      <span style="background:#d97757"></span>
+      <span style="background:#6a9bcc"></span>
+      <span style="background:#788c5d"></span>
+    </div>
+  </section>
+
+  <section id="colors">
+    <div class="eyebrow">01 — Warna</div>
+    <h2>Palet Warna</h2>
+    <p class="section-desc">Ini bukan tebakan dari screenshot. Anthropic mempublikasikan palet ini secara resmi lewat repository <em>brand-guidelines</em> mereka di GitHub (anthropics/skills) — jadi nilai hex di bawah ini akurat.</p>
+    <div class="color-grid">
+
+      <div class="swatch-card">
+        <div class="swatch-fill on-dark" style="background:#141413;">#141413</div>
+        <div class="swatch-meta">
+          <div class="name">Dark</div>
+          <span class="cssvar">--color-dark</span>
+          <p class="desc">Teks utama di atas latar terang. Sengaja bukan hitam pekat #000 — supaya terasa lebih lembut di mata.</p>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-fill on-light" style="background:#faf9f5; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.07);">#faf9f5</div>
+        <div class="swatch-meta">
+          <div class="name">Light</div>
+          <span class="cssvar">--color-light</span>
+          <p class="desc">Krem hangat — ini identitas visual paling kuat dari Claude. Bukan putih polos #ffffff.</p>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-fill on-light" style="background:#b0aea5;">#b0aea5</div>
+        <div class="swatch-meta">
+          <div class="name">Mid Gray</div>
+          <span class="cssvar">--color-mid-gray</span>
+          <p class="desc">Untuk placeholder, ikon nonaktif, dan teks sekunder yang sengaja kurang menonjol.</p>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-fill on-light" style="background:#e8e6dc; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);">#e8e6dc</div>
+        <div class="swatch-meta">
+          <div class="name">Light Gray</div>
+          <span class="cssvar">--color-light-gray</span>
+          <p class="desc">Permukaan halus: sidebar, bubble pesan pengguna, kartu — beda tipis dari latar utama.</p>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-fill on-dark" style="background:#d97757;">#d97757</div>
+        <div class="swatch-meta">
+          <div class="name">Accent Orange</div>
+          <span class="cssvar">--color-accent-orange</span>
+          <p class="desc">Warna khas Claude. Dipakai di tombol kirim, tautan, dan elemen yang butuh perhatian.</p>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-fill on-dark" style="background:#6a9bcc;">#6a9bcc</div>
+        <div class="swatch-meta">
+          <div class="name">Accent Blue</div>
+          <span class="cssvar">--color-accent-blue</span>
+          <p class="desc">Aksen sekunder, lebih jarang dipakai — cocok untuk status info atau ikon kedua.</p>
+        </div>
+      </div>
+
+      <div class="swatch-card">
+        <div class="swatch-fill on-dark" style="background:#788c5d;">#788c5d</div>
+        <div class="swatch-meta">
+          <div class="name">Accent Green</div>
+          <span class="cssvar">--color-accent-green</span>
+          <p class="desc">Aksen tersier, paling jarang muncul — biasanya untuk status berhasil/aktif.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="type">
+    <div class="eyebrow">02 — Tipografi</div>
+    <h2>Tipografi</h2>
+    <p class="section-desc">Pasangan font resmi dari brand kit Anthropic: Poppins untuk judul, Lora untuk teks panjang.</p>
+
+    <div class="type-row">
+      <div class="type-label">Heading — Poppins 700 / 42px</div>
+      <div class="type-sample h1">Merancang dengan tenang</div>
+    </div>
+    <div class="type-row">
+      <div class="type-label">Heading — Poppins 600 / 30px</div>
+      <div class="type-sample h2">Setiap detail punya tujuan</div>
+    </div>
+    <div class="type-row">
+      <div class="type-label">Heading — Poppins 600 / 21px</div>
+      <div class="type-sample h3">Hangat, bukan dingin</div>
+    </div>
+    <div class="type-row">
+      <div class="type-label">Body — Lora 400 / 17px</div>
+      <p class="type-sample body">Lora dipakai untuk paragraf panjang — serif yang lembut dan mudah dibaca, terasa lebih personal dibanding sans-serif biasa. Cocok untuk jawaban panjang atau konten yang ingin terasa seperti tulisan yang rapi dan dipikirkan matang-matang.</p>
+    </div>
+    <div class="type-row">
+      <div class="type-label">UI / Label kecil — sans-serif sistem</div>
+      <p class="type-sample small">Dipakai di tombol, label, dan elemen antarmuka berukuran kecil — bukan Lora, supaya tetap tajam saat ukurannya mengecil.</p>
+    </div>
+
+    <div class="tip-box">
+      <b>Catatan praktis:</b> Poppins + Lora adalah pasangan resmi brand kit Anthropic — pas untuk judul, dokumen, dan materi marketing. Tapi untuk teks chat yang padat dan kecil, kamu boleh ganti body-nya dengan sans-serif natural (system-ui, Inter, dsb) supaya tetap nyaman dibaca di ukuran kecil, dan simpan Lora khusus untuk judul atau momen branding. Keduanya gratis lewat Google Fonts.
+    </div>
+  </section>
+
+  <section id="scale">
+    <div class="eyebrow">03 — Spasi &amp; Radius</div>
+    <h2>Skala Radius</h2>
+    <div class="radius-row">
+      <div class="scale-col">
+        <div class="radius-box" style="border-radius:8px;">8px</div>
+        <div class="scale-item">sm — tombol kecil</div>
+      </div>
+      <div class="scale-col">
+        <div class="radius-box" style="border-radius:12px;">12px</div>
+        <div class="scale-item">md — kartu, input</div>
+      </div>
+      <div class="scale-col">
+        <div class="radius-box" style="border-radius:20px;">20px</div>
+        <div class="scale-item">lg — bubble, panel</div>
+      </div>
+      <div class="scale-col">
+        <div class="radius-box" style="border-radius:999px;">∞</div>
+        <div class="scale-item">full — pill, avatar</div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:56px;">Skala Spasi</h2>
+    <div class="space-row">
+      <div class="scale-col"><div class="space-bar" style="width:4px;"></div><div class="scale-item">4px</div></div>
+      <div class="scale-col"><div class="space-bar" style="width:8px;"></div><div class="scale-item">8px</div></div>
+      <div class="scale-col"><div class="space-bar" style="width:12px;"></div><div class="scale-item">12px</div></div>
+      <div class="scale-col"><div class="space-bar" style="width:16px;"></div><div class="scale-item">16px</div></div>
+      <div class="scale-col"><div class="space-bar" style="width:24px;"></div><div class="scale-item">24px</div></div>
+      <div class="scale-col"><div class="space-bar" style="width:32px;"></div><div class="scale-item">32px</div></div>
+      <div class="scale-col"><div class="space-bar" style="width:48px;"></div><div class="scale-item">48px</div></div>
+    </div>
+  </section>
+
+  <section id="components">
+    <div class="eyebrow">04 — Komponen</div>
+    <h2>Komponen Dasar</h2>
+
+    <div class="comp-block">
+      <div class="type-label">Tombol</div>
+      <div class="comp-row">
+        <button class="btn btn-primary">Kirim Pesan</button>
+        <button class="btn btn-secondary">Lihat Detail</button>
+        <button class="btn btn-ghost">Batalkan</button>
+      </div>
+    </div>
+
+    <div class="comp-block">
+      <div class="type-label">Input Chat</div>
+      <div class="input-demo">
+        <input type="text" placeholder="Tanyakan apa saja..." />
+        <button class="send-btn">↑</button>
+      </div>
+    </div>
+
+    <div class="comp-block">
+      <div class="type-label">Kartu</div>
+      <div class="card-demo">
+        <h4>Judul Kartu</h4>
+        <p>Permukaan putih bersih, border tipis, bayangan yang nyaris tak terlihat — bukan kotak tajam dengan garis tebal.</p>
+      </div>
+    </div>
+
+    <div class="comp-block">
+      <div class="type-label">Bubble Chat — ciri khas Claude</div>
+      <div class="chat-demo">
+        <div class="msg-user">Bisa bantu rangkum dokumen ini jadi tiga poin utama?</div>
+        <div class="msg-assistant">
+          <div class="avatar">✦</div>
+          <div class="text">Ini bagian paling khas dari tampilan Claude: pesan pengguna ada di dalam bubble rata kanan, tapi balasan asisten ditulis polos di atas latar krem — mengalir seperti dokumen, bukan kotak chat biasa.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-block">
+      <div class="type-label">Tag / Badge</div>
+      <div class="tags">
+        <span class="tag tag-orange">Baru</span>
+        <span class="tag tag-blue">Beta</span>
+        <span class="tag tag-green">Aktif</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="eyebrow">05 — Contoh Gabungan</div>
+    <h2>Semua Elemen, Jadi Satu</h2>
+    <div class="app-frame">
+      <div class="app-sidebar">
+        <button class="new-chat">+ Obrolan Baru</button>
+        <div class="item">Riset kompetitor</div>
+        <div class="item">Draft email klien</div>
+        <div class="item">Ide nama produk</div>
+      </div>
+      <div class="app-main">
+        <div class="chat-demo">
+          <div class="msg-user">Buatkan ringkasan singkat soal palet warna ini.</div>
+          <div class="msg-assistant">
+            <div class="avatar">✦</div>
+            <div class="text">Krem hangat sebagai dasar, oranye terracotta sebagai aksen utama, dengan sentuhan biru &amp; hijau lembut sebagai pelengkap. Hasilnya terasa tenang dan hangat — bukan seperti aplikasi teknologi yang dingin.</div>
+          </div>
+        </div>
+        <div class="input-demo" style="margin-top:24px;max-width:100%;">
+          <input type="text" placeholder="Kirim pesan..." />
+          <button class="send-btn">↑</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="usage">
+    <div class="eyebrow">06 — Cara Pakai</div>
+    <h2>Salin Token CSS-nya</h2>
+    <p class="section-desc">Tinggal salin variabel di bawah ke stylesheet proyekmu, lalu pakai <code>var(--nama-token)</code> di mana saja.</p>
+    <div class="code-panel">
+      <button class="copy-btn" onclick="copyCSS()">Salin CSS</button>
+      <pre id="css-code">:root {
+  --color-dark: #141413;
+  --color-light: #faf9f5;
+  --color-mid-gray: #b0aea5;
+  --color-light-gray: #e8e6dc;
+  --color-accent-orange: #d97757;
+  --color-accent-blue: #6a9bcc;
+  --color-accent-green: #788c5d;
+
+  --font-heading: 'Poppins', Arial, sans-serif;
+  --font-body: 'Lora', Georgia, serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+}</pre>
+    </div>
+  </section>
+
+  <footer class="note">
+    Sumber warna &amp; tipografi: repository resmi <a href="https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md" target="_blank" rel="noopener">anthropics/skills — brand-guidelines</a> di GitHub. Tampilan komponen (bubble, radius, spacing) di halaman ini adalah rekonstruksi visual berdasarkan pengamatan, bukan kode sumber resmi claude.ai. Bebas dipakai untuk gaya proyekmu sendiri — supaya tidak disangka produk resmi, sebaiknya hindari memakai nama "Claude" atau logo Anthropic kalau produkmu akan dipakai publik.
+  </footer>
+
+</div>
+<script>
+function copyCSS(){
+  const text = document.getElementById('css-code').innerText;
+  navigator.clipboard.writeText(text).then(function(){
+    const btn = document.querySelector('.copy-btn');
+    const old = btn.innerText;
+    btn.innerText = 'Tersalin!';
+    setTimeout(function(){ btn.innerText = old; }, 1500);
+  });
+}
+</script>
+</body>
+</html>

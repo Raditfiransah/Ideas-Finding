@@ -1,111 +1,74 @@
-# =============================================================================
-# ADE — Docker Compose (Development / Production)
-# =============================================================================
-# Orchestrates all backend services: API server, PostgreSQL, Redis, Qdrant.
-# All services join the shared `ade-network` for internal DNS resolution.
-# =============================================================================
-
 version: "3.9"
 
-# ---------------------------------------------------------------------------
-# Named volumes for persistent data
-# ---------------------------------------------------------------------------
-volumes:
-  postgres_data:
-    driver: local
-  redis_data:
-    driver: local
-  qdrant_data:
-    driver: local
-
-# ---------------------------------------------------------------------------
-# Shared network
-# ---------------------------------------------------------------------------
-networks:
-  ade-network:
-    driver: bridge
-
-# ---------------------------------------------------------------------------
-# Services
-# ---------------------------------------------------------------------------
 services:
-
-  # ---- FastAPI / ADE API ----
   api:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
-    container_name: ade-api
-    restart: unless-stopped
     ports:
       - "8000:8000"
     env_file:
       - .env
     environment:
-      # Override .env defaults for Docker internal hostnames
       - DATABASE_URL=postgresql+asyncpg://ade:ade_password@postgres:5432/ade_db
       - REDIS_URL=redis://redis:6379/0
-      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_HOST=qdrant
     depends_on:
       postgres:
         condition: service_healthy
       redis:
-        condition: service_healthy
+        condition: service_started
       qdrant:
         condition: service_started
+    volumes:
+      - .:/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     networks:
       - ade-network
 
-  # ---- PostgreSQL 16 ----
   postgres:
     image: postgres:16-alpine
-    container_name: ade-postgres
-    restart: unless-stopped
-    ports:
-      - "5432:5432"
     environment:
-      POSTGRES_DB: ade_db
       POSTGRES_USER: ade
       POSTGRES_PASSWORD: ade_password
+      POSTGRES_DB: ade_db
+    ports:
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ade -d ade_db"]
+      test: ["CMD-SHELL", "pg_isready -U ade"]
       interval: 5s
       timeout: 5s
       retries: 5
-      start_period: 10s
     networks:
       - ade-network
 
-  # ---- Redis 7 ----
   redis:
     image: redis:7-alpine
-    container_name: ade-redis
-    restart: unless-stopped
     ports:
       - "6379:6379"
-    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 5s
+    command: redis-server --appendonly yes
     networks:
       - ade-network
 
-  # ---- Qdrant Vector DB ----
   qdrant:
-    image: qdrant/qdrant:v1.12
-    container_name: ade-qdrant
-    restart: unless-stopped
+    image: qdrant/qdrant:v1.12.1
     ports:
-      - "6333:6333"   # REST API
-      - "6334:6334"   # gRPC
+      - "6333:6333"
+      - "6334:6334"
     volumes:
       - qdrant_data:/qdrant/storage
     networks:
       - ade-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  qdrant_data:
+
+networks:
+  ade-network:
+    driver: bridge
